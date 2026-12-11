@@ -57,7 +57,8 @@ $(FIFO): $(FIFO)_prf/PASS $(FIFO)_cvr/PASS
 $(TX): $(TX)/PASS
 $(RX): $(RX)_prf/PASS $(RX)_cvr/PASS
 $(TXLITE): $(TXLITE)_cvr/PASS $(TXLITE)_prf/PASS
-$(AXIL): $(AXIL)_cvr/PASS $(AXIL)_prf/PASS $(AXIL)_cvrs/PASS $(AXIL)_prfs/PASS
+$(AXIL): $(AXIL)_cvr/PASS $(AXIL)_prf/PASS $(AXIL)_cvrs/PASS $(AXIL)_prfs/PASS \
+		$(AXIL)_prflp/PASS $(AXIL)_prfslp/PASS
 ## }}}
 
 ## TX = txuart
@@ -99,6 +100,10 @@ $(AXIL)_cvr/PASS:   $(AXILDEPS)
 	sby -f $(AXIL).sby cvr
 $(AXIL)_prfs/PASS:   $(AXILDEPS)
 	sby -f $(AXIL).sby prfs
+$(AXIL)_prflp/PASS:  $(AXILDEPS)
+	sby -f $(AXIL).sby prflp
+$(AXIL)_prfslp/PASS: $(AXILDEPS)
+	sby -f $(AXIL).sby prfslp
 $(AXIL)_cvrs/PASS:   $(AXILDEPS)
 	sby -f $(AXIL).sby cvrs
 ## }}}
