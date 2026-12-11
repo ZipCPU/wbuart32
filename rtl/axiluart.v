@@ -657,8 +657,12 @@ module	axiluart #(
 	// irrelelant--since no one cares, no one is reading it, it gets lost
 	// in the mux in the interconnect, etc.  For this reason, we can just
 	// simplify our logic.
+	initial if (OPT_LOWPOWER)
+		axil_read_data = 0;
 	always @(posedge S_AXI_ACLK)
-	if (!S_AXI_RVALID || S_AXI_RREADY)
+	if (OPT_LOWPOWER && i_reset)
+		axil_read_data <= 0;
+	else if (!S_AXI_RVALID || S_AXI_RREADY)
 	begin
 		casez(r_axil_addr)
 		UART_SETUP: axil_read_data <= { 1'b0, uart_setup };

@@ -1,6 +1,8 @@
 [tasks]
 prf
 prfs	prf	opt_skidbuffer
+prflp	prf	opt_lowpower
+prfslp	prf	opt_skidbuffer opt_lowpower
 cvr
 cvrs	cvr	opt_skidbuffer
 
@@ -18,6 +20,7 @@ read -formal ufifo.v
 read -formal axiluart.v
 read -formal skidbuffer.v
 read -formal faxil_slave.v
+opt_lowpower: chparam -set OPT_LOWPOWER 1 axiluart
 opt_skidbuffer:  hierarchy -top axiluart -chparam OPT_SKIDBUFFER 1
 ~opt_skidbuffer: hierarchy -top axiluart -chparam OPT_SKIDBUFFER 0
 prep -top axiluart
