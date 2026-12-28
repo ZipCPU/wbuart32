@@ -152,7 +152,7 @@ module	wbuart #(
 	// valid when stb is high.
 `ifdef	USE_LITE_UART
 	// {{{
-	rxuartlite	#(.CLOCKS_PER_BAUD(INITIAL_SETUP[23:0]))
+	rxuartlite	#(.TIMER_BITS(24), .CLOCKS_PER_BAUD(INITIAL_SETUP[23:0]))
 		rx(i_clk, i_reset, i_uart_rx, rx_stb, rx_uart_data);
 	assign	rx_break = 1'b0;
 	assign	rx_perr  = 1'b0;
