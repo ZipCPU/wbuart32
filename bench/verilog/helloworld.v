@@ -90,12 +90,10 @@ module	helloworld #(
 	reg		pwr_reset;
 
 	reg	[27:0]	counter;
-	wire		tx_break, tx_busy;
+	wire		tx_busy;
 	reg		tx_stb;
 	reg	[3:0]	tx_index;
 	reg	[7:0]	tx_data;
-
-	wire		cts_n;
 	// }}}
 
 	// i_setup
@@ -143,8 +141,6 @@ module	helloworld #(
 	always @(posedge i_clk)
 		counter <= counter + 1'b1;
 
-	assign	tx_break = 1'b0;
-
 	initial	tx_index = 4'h0;
 	always @(posedge i_clk)
 	if ((tx_stb)&&(!tx_busy))
@@ -163,14 +159,21 @@ module	helloworld #(
 
 	// The UART transmitter
 	// {{{
+`ifdef	USE_LITE_UART
+	txuartlite
+		#(.CLOCKS_PER_BAUD(868))
+		transmitter(i_clk, pwr_reset, tx_stb, tx_data, o_uart_tx, tx_busy);
+
+`ifndef	OPT_STANDALONE
+	// The lite modules have a fixed speed.  Stop if i_setup asks for another.
+	initial	if (i_setup != 31'd868) $stop;
+`endif
+`else
+	wire	tx_break, cts_n;
+	assign	tx_break = 1'b0;
 	// Bypass any hardware flow control
 	assign	cts_n = 1'b0;
 
-`ifdef	USE_LITE_UART
-	txuartlite
-		#(24'd868)
-		transmitter(i_clk, tx_stb, tx_data, o_uart_tx, tx_busy);
-`else
 	txuart	transmitter(i_clk, pwr_reset, i_setup, tx_break,
 			tx_stb, tx_data, cts_n, o_uart_tx, tx_busy);
 `endif

@@ -108,11 +108,11 @@ $(VDIRFB)/V%.cpp: $(FBDIR)/%.v
 	$(VERILATOR) $(VFLAGS) $*.v
 
 $(VDIRFB)/Vlinetestlite.cpp: $(FBDIR)/linetest.v
-	$(VERILATOR) $(VFLAGS) -DUSE_UART_LITE --prefix Vlinetestlite linetest.v
+	$(VERILATOR) $(VFLAGS) -DUSE_LITE_UART --prefix Vlinetestlite linetest.v
 $(VDIRFB)/Vhelloworldlite.cpp: $(FBDIR)/helloworld.v
-	$(VERILATOR) $(VFLAGS) -DUSE_UART_LITE --prefix Vhelloworldlite helloworld.v
+	$(VERILATOR) $(VFLAGS) -DUSE_LITE_UART --prefix Vhelloworldlite helloworld.v
 $(VDIRFB)/Vspeechfifolite.cpp: $(FBDIR)/speechfifo.v
-	$(VERILATOR) $(VFLAGS) -DUSE_UART_LITE --prefix Vspeechfifolite speechfifo.v
+	$(VERILATOR) $(VFLAGS) -DUSE_LITE_UART -GINITIAL_UART_SETUP="31'd25" --prefix Vspeechfifolite speechfifo.v
 ## }}}
 
 ## Turn C++ to libraries

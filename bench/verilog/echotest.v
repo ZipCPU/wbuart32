@@ -149,8 +149,8 @@ module	echotest(
 	// NOTE: this depends upon the Verilator implementation using a setup
 	// of 868, since we cannot change the setup of the RXUARTLITE module.
 	//
-	rxuartlite	#(24'd868)
-		receiver(i_clk, i_uart_rx, rx_stb, rx_data);
+	rxuartlite	#(.CLOCKS_PER_BAUD(868))
+		receiver(i_clk, pwr_reset, i_uart_rx, rx_stb, rx_data);
 `else
 	rxuart	receiver(i_clk, pwr_reset, i_setup, i_uart_rx, rx_stb, rx_data,
 			rx_break, rx_perr, rx_ferr, rx_ignored);
@@ -169,8 +169,8 @@ module	echotest(
 	// NOTE: this depends upon the Verilator implementation using a setup
 	// of 868, since we cannot change the setup of the TXUARTLITE module.
 	//
-	txuartlite #(24'd868)
-		transmitter(i_clk, rx_stb, rx_data, o_uart_tx, tx_busy);
+	txuartlite #(.CLOCKS_PER_BAUD(868))
+		transmitter(i_clk, pwr_reset, rx_stb, rx_data, o_uart_tx, tx_busy);
 `else
 	txuart	transmitter(i_clk, pwr_reset, i_setup, rx_break,
 			rx_stb, rx_data, rts, o_uart_tx, tx_busy);

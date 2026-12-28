@@ -152,8 +152,8 @@ module	wbuart #(
 	// valid when stb is high.
 `ifdef	USE_LITE_UART
 	// {{{
-	rxuartlite	#(.CLOCKS_PER_BAUD(INITIAL_SETUP[23:0]))
-		rx(i_clk, i_uart_rx, rx_stb, rx_uart_data);
+	rxuartlite	#(.TIMER_BITS(24), .CLOCKS_PER_BAUD(INITIAL_SETUP[23:0]))
+		rx(i_clk, i_reset, i_uart_rx, rx_stb, rx_uart_data);
 	assign	rx_break = 1'b0;
 	assign	rx_perr  = 1'b0;
 	assign	rx_ferr  = 1'b0;
@@ -414,7 +414,7 @@ module	wbuart #(
 	// The actuall transmitter itself
 `ifdef	USE_LITE_UART
 	// {{{
-	txuartlite #(.CLOCKS_PER_BAUD(INITIAL_SETUP[23:0])) tx(i_clk, (tx_empty_n), tx_data,
+	txuartlite #(.CLOCKS_PER_BAUD(INITIAL_SETUP[23:0])) tx(i_clk, 1'b0, (tx_empty_n), tx_data,
 			o_uart_tx, tx_busy);
 	// }}}
 `else

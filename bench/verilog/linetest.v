@@ -89,10 +89,9 @@ module	linetest(
 	wire	[7:0]	nused;
 	reg	[7:0]	lineend;
 	reg		run_tx;
-	wire		tx_break, tx_busy;
+	wire		tx_busy;
 	reg	[7:0]	tx_data;
 	reg		tx_stb;
-	wire		cts_n;
 	// }}}
 
 	// i_setup
@@ -123,8 +122,11 @@ module	linetest(
 	// frame errors will also be valid at that time.  Finally, we'll ignore
 	// errors, and even the clocked uart input distributed from here.
 `ifdef	USE_LITE_UART
-	rxuartlite #(24'd868)
-		receiver(i_clk, i_uart_rx, rx_stb, rx_data);
+	rxuartlite #(.CLOCKS_PER_BAUD(868))
+		receiver(i_clk, pwr_reset, i_uart_rx, rx_stb, rx_data);
+	assign	rx_break = 1'b0;
+	assign	rx_perr  = 1'b0;
+	assign	rx_ferr  = 1'b0;
 `else
 	rxuart	receiver(i_clk, pwr_reset, i_setup, i_uart_rx, rx_stb, rx_data,
 			rx_break, rx_perr, rx_ferr, rx_ignored);
@@ -209,7 +211,6 @@ module	linetest(
 	// UART transmitter
 	// {{{
 	// Now ... let's deal with the transmitter
-	assign	tx_break = 1'b0;
 
 	// When do we wish to transmit?
 	//
@@ -234,13 +235,20 @@ module	linetest(
 		else if ((tx_stb)&&(!tx_busy))
 			tail <= tail + 8'h01;
 
-	// Bypass any hardwaare flow control
+`ifdef	USE_LITE_UART
+	txuartlite #(.CLOCKS_PER_BAUD(868))
+		transmitter(i_clk, pwr_reset, tx_stb, tx_data, o_uart_tx, tx_busy);
+
+`ifndef	OPT_STANDALONE
+	// The lite modules have a fixed speed.  Stop if i_setup asks for another.
+	initial	if (i_setup != 31'd868) $stop;
+`endif
+`else
+	wire	tx_break, cts_n;
+	assign	tx_break = 1'b0;
+	// Bypass any hardware flow control
 	assign	cts_n = 1'b0;
 
-`ifdef	USE_LITE_UART
-	txuartlite #(24'd868)
-		transmitter(i_clk, tx_stb, tx_data, o_uart_tx, tx_busy);
-`else
 	txuart	transmitter(i_clk, pwr_reset, i_setup, tx_break,
 			tx_stb, tx_data, cts_n, o_uart_tx, tx_busy);
 `endif

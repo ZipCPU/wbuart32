@@ -369,8 +369,8 @@ module	axiluart #(
 	assign		ck_uart  = w_ck_uart;
 `else
 `ifdef	USE_LITE_UART
-	rxuartlite	#(.CLOCKS_PER_BAUD(INITIAL_SETUP[23:0]))
-		rx(S_AXI_ACLK, i_uart_rx, rx_stb, rx_uart_data);
+	rxuartlite	#(.TIMER_BITS(24), .CLOCKS_PER_BAUD(INITIAL_SETUP[23:0]))
+		rx(S_AXI_ACLK, !S_AXI_ARESETN, i_uart_rx, rx_stb, rx_uart_data);
 	assign	rx_break = 1'b0;
 	assign	rx_perr  = 1'b0;
 	assign	rx_ferr  = 1'b0;
@@ -578,7 +578,7 @@ module	axiluart #(
 	assign	o_uart_tx = w_uart_tx;
 `else
 `ifdef	USE_LITE_UART
-	txuartlite #(.CLOCKS_PER_BAUD(INITIAL_SETUP[23:0])) tx(S_AXI_ACLK, (tx_empty_n), tx_data,
+	txuartlite #(.CLOCKS_PER_BAUD(INITIAL_SETUP[23:0])) tx(S_AXI_ACLK, 1'b0, (tx_empty_n), tx_data,
 			o_uart_tx, tx_busy);
 `else
 	wire	cts_n;
